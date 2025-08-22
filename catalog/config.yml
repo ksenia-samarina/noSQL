@@ -1,0 +1,6 @@
+port: 8081
+storages:
+  mongodb: "postgres://user:password@checkout-storage:5432/checkout"
+external_services:
+  pedigree_url: "pedigree:8085"
+  analytics_url: "analytics:8087"

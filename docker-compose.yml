@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  catalog:
+    build:
+      context: ./catalog/
+      dockerfile: ./Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongodb
+#      - pedigree
+    networks:
+      - catalog-net
+    volumes:
+      - shared-data:/data
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_container
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db1
+    networks:
+      - catalog-net
+  neo4j:
+    image: neo4j:latest
+    volumes:
+      - ${HOME}/neo4j/logs:/logs
+      - ${HOME}/neo4j/data:/data             # только один монт!
+      - ${HOME}/neo4j/plugins:/plugins
+      - shared-data:/var/lib/neo4j/import    # общий доступ к CSV
+    environment:
+      - NEO4J_AUTH=neo4j/admin_admin
+      - NEO4J_server_memory_heap_initial__size=2G
+      - NEO4J_server_memory_heap_max__size=8G
+      - NEO4J_server_memory_pagecache_size=4G
+      - NEO4J_dbms_security_allow__csv__import__from__file__urls=true
+      - NEO4J_dbms_directories_import=/var/lib/neo4j/import
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    restart: always
+    networks:
+      - catalog-net
+  pedigree:
+    build:
+      context: ./pedigree/
+      dockerfile: ./Dockerfile
+    ports:
+      - "8085:8085"
+    depends_on:
+      - neo4j
+    networks:
+      - catalog-net
+    volumes:
+      - shared-data:/data
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse-server
+    ports:
+      - "8123:8123"  # HTTP интерфейс
+      - "9000:9000"  # TCP интерфейс (для go-драйвера)
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_log:/var/log/clickhouse-server
+    environment:
+      - CLICKHOUSE_USER=myuser
+      - CLICKHOUSE_PASSWORD=mypassword
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    networks:
+      - catalog-net
+    healthcheck:
+      test: [ "CMD", "clickhouse-client", "--query", "SELECT 1" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  analytics:
+    build:
+      context: ./analytics/
+      dockerfile: ./Dockerfile
+    ports:
+      - "8087:8087"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    volumes:
+      - shared-data:/data
+    networks:
+      - catalog-net
+volumes:
+  mongodb_data:
+  clickhouse_data:
+  clickhouse_log:
+  shared-data:
+  neo4j-data:
+networks:
+  catalog-net:
+    driver: bridge

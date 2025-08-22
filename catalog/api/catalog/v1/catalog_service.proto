@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package catalog.v1;
+
+option go_package = "noSQL/catalog/pkg/catalog_v1;catalog_v1";
+
+import "google/protobuf/empty.proto";
+
+service CatalogV1 {
+  rpc addDog      (AddDogIn)      returns (google.protobuf.Empty);
+  rpc exportCsv   (google.protobuf.Empty)      returns (google.protobuf.Empty);
+  rpc generateCsv   (google.protobuf.Empty)      returns (google.protobuf.Empty);
+  rpc exportToCatalog   (google.protobuf.Empty)      returns (google.protobuf.Empty);
+  rpc exportToPedigree   (ExportToPedigreeIn)      returns (google.protobuf.Empty);
+  rpc getDog      (GetDogIn)      returns (GetDogOut);
+  rpc exportToAnalytics      (AddDogsStatisticsIn)      returns (google.protobuf.Empty);
+}
+
+message AddDogsStatisticsIn {
+  string filePath = 1;
+}
+
+message ExportToPedigreeIn {
+  string fileDogPath = 1;
+  string fileRelPath = 2;
+  uint64 batchSize = 3;
+}
+
+message AddDogIn {
+  string name = 1;
+  string kennelBreeder = 2;
+  string kennelOwner = 3;
+  string color = 4;
+  bool sex = 5;
+  string dateBirth = 6;
+  string dateDeath = 7;
+  uint64 pedigree = 8;
+  string tattoo = 9;
+  string chip = 10;
+  string city = 11;
+  uint64 fatherId = 12;
+  uint64 MotherId = 13;
+  repeated int64 siblings = 14;
+  uint64 height = 15;
+  uint64 weight = 16;
+}
+
+message GetDogIn {
+  string name = 1;
+}
+
+message GetDogOut {
+  string name = 1;
+  string kennelBreeder = 2;
+  string kennelOwner = 3;
+  string color = 4;
+  bool sex = 5;
+  string dateBirth = 6;
+  string dateDeath = 7;
+  uint64 pedigree = 8;
+  string tattoo = 9;
+  string chip = 10;
+  string city = 11;
+  uint64 fatherId = 12;
+  uint64 MotherId = 13;
+  repeated int64 siblings = 14;
+  uint64 height = 15;
+  uint64 weight = 16;
+}

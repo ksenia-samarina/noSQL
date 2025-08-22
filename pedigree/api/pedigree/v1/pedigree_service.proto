@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package pedigree.v1;
+
+option go_package = "noSQL/pedigree/pkg/pedigree_v1;pedigree_v1";
+
+import "google/protobuf/empty.proto";
+
+service PedigreeV1 {
+  rpc addDogPedigree      (AddDogPedigreeIn)      returns (google.protobuf.Empty);
+  rpc addDogsPedigrees      (AddDogsPedigreesIn)      returns (google.protobuf.Empty);
+  rpc addDogsPedigreesCsv      (AddDogsPedigreesCsvIn)      returns (google.protobuf.Empty);
+  rpc getDogPedigree      (GetDogPedigreeIn)      returns (GetDogPedigreeOut);
+}
+
+message AddDogPedigreeIn {
+  string name = 1;
+  bool male = 2;
+  uint64 pedigree = 3;
+  uint64 fatherId = 4;
+  uint64 motherId = 5;
+}
+
+message AddDogsPedigreesCsvIn {
+  string fileDogPath = 1;
+  string fileRelPath = 2;
+  uint64 batchSize = 3;
+}
+
+message AddDogsPedigreesIn {
+  repeated AddDogPedigreeIn dogs = 1;
+}
+
+message GetDogPedigreeIn {
+  string pedigree = 1;
+}
+
+message GetDogPedigreeOut {
+  repeated DogRelative relatives = 1;
+}
+
+message DogRelative {
+  bool male = 1;
+  string name = 2;
+  int64 pedigree = 3;
+  int64 fatherId = 4;
+  int64 motherId = 5;
+  int64 generation = 6;
+}

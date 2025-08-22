@@ -1,0 +1,2 @@
+address: "tcp://clickhouse:9000?username=myuser&password=mypassword&database=default"
+port: 8087

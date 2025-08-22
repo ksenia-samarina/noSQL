@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package analytics.v1;
+
+option go_package = "noSQL/analytics/pkg/analytics_v1;analytics_v1";
+
+import "google/protobuf/empty.proto";
+
+service AnalyticsV1 {
+  rpc getAvgDogAge (google.protobuf.Empty) returns (GetAvgDogAgeOut);
+  rpc getAvgDogWeight (google.protobuf.Empty) returns (GetAvgDogWeightOut);
+  rpc getAvgDogHeight (google.protobuf.Empty) returns (GetAvgDogHeightOut);
+  rpc addDogsStatistics (AddDogsStatisticsIn) returns (google.protobuf.Empty);
+}
+
+message AddDogsStatisticsIn {
+  string filePath = 1;
+}
+
+message GetAvgDogAgeOut {
+  uint64 age = 1;
+}
+
+message GetAvgDogWeightOut {
+  uint64 weight = 1;
+}
+
+message GetAvgDogHeightOut {
+  uint64 height = 1;
+}
